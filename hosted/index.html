@@ -91,9 +91,12 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
 @keyframes in{from{transform:translateY(10px);opacity:0}}
 .catchips,.tabbar,.fab,.grab,.micfab{display:none}
 .mic{white-space:nowrap}
-.voice{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,94vw);z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:in .2s}
+.voice{position:fixed;left:0;right:0;margin:0 auto;bottom:24px;width:min(560px,94vw);z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:in .2s}
 .vtop{display:flex;align-items:center;gap:10px}.vtop button{padding:5px 12px}
 .vtext{margin-top:8px;font-size:17px;min-height:26px;word-break:break-word}
+.vinput{width:100%;margin-top:10px;font-size:16px;resize:none}
+.voice.manual{top:12px;bottom:auto}
+.voice.manual .pulse{display:none}
 .pulse{width:12px;height:12px;border-radius:50%;background:var(--danger);animation:pl 1s infinite}
 @keyframes pl{50%{transform:scale(1.6);opacity:.4}}
 @media(max-width:800px){
@@ -124,6 +127,7 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
   .fab:active{transform:scale(.94)}
   .micfab{display:grid;place-items:center;position:fixed;right:24px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-size:22px;padding:0;box-shadow:var(--shadow)}
   .voice{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .voice.manual{top:calc(10px + env(safe-area-inset-top));bottom:auto}
   .toasts{left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));max-width:none}
   dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92vh}
   dialog[open]{animation:sheet .25s ease-out}
@@ -179,7 +183,7 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
       <select id="q-pri" title="Priority">
         <option value="1">🔴 High</option><option value="2" selected>🟡 Medium</option><option value="3">🟢 Low</option>
       </select>
-      <button type="button" class="mic hidden" id="mic1" title="Add a task by voice">🎙 Speak</button>
+      <button type="button" class="mic" id="mic1" title="Add a task by voice">🎙 Speak</button>
       <button class="primary" type="submit">Add</button>
     </form>
 
@@ -194,7 +198,7 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
   </main>
 </div>
 
-<button id="mic2" class="micfab mic hidden" aria-label="Add task by voice">🎙</button>
+<button id="mic2" class="micfab mic" aria-label="Add task by voice">🎙</button>
 <button id="fab" class="fab" aria-label="New task">+</button>
 <div id="tabbar" class="tabbar" role="navigation">
   <button data-view="today" class="active"><i>☀️</i><span>Today</span></button>
@@ -203,7 +207,8 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
   <button data-view="all"><i>📋</i><span>All</span></button>
   <button data-view="history"><i>🗂️</i><span>History</span></button>
 </div>
-<div id="voice" class="voice hidden"><div class="vtop"><span class="pulse"></span><b id="vstate">Listening…</b><span class="grow"></span><button id="vstop" class="primary">Done</button><button id="vcancel" class="ghost">✕</button></div><div id="vtext" class="vtext">Say something like “Remind me to send the Q4 report tomorrow at 5 pm, high priority”</div></div>
+<div id="voice" class="voice hidden"><div class="vtop"><span class="pulse"></span><b id="vstate">Listening…</b><span class="grow"></span><button id="vstop" class="primary">Done</button><button id="vcancel" class="ghost">✕</button></div><textarea id="vinput" class="vinput hidden" rows="2" placeholder="Tap the 🎤 on your keyboard and speak…"></textarea>
+<div id="vtext" class="vtext">Say something like “Remind me to send the Q4 report tomorrow at 5 pm, high priority”</div></div>
 <div id="toasts" class="toasts"></div>
 
 <dialog id="dlg">
@@ -374,7 +379,7 @@ function render() {
   $('#history-tools').classList.toggle('hidden', view !== 'history');
   $('#quick').classList.toggle('hidden', view === 'history');
   $('#fab').classList.toggle('hidden', view === 'history');
-  $('#mic2').classList.toggle('hidden', view === 'history' || !window.__voiceOk);
+  $('#mic2').classList.toggle('hidden', view === 'history');
 
   // counts (computed from stats + current open tasks fetched w/o filters are not available, so use stats where possible)
   $('#c-all').textContent = stats.open || '';
@@ -600,7 +605,14 @@ async function finishVoice() {
   } catch (e) { toast('Could not add task', e.message); }
   showVoice(false); view = view === 'history' ? 'today' : view; load();
 }
+function startManual() {
+  voice.manual = true; const v = $('#voice');
+  v.classList.add('manual'); $('#vinput').classList.remove('hidden'); $('#vtext').classList.add('hidden');
+  $('#vinput').value = ''; showVoice(true, 'Speak your task'); $('#vinput').focus();
+}
+function endManual() { voice.manual = false; $('#voice').classList.remove('manual'); $('#vinput').classList.add('hidden'); $('#vtext').classList.remove('hidden'); }
 function startVoice() {
+  if (!voice.dict) return startManual();
   if (voice.on) { voice.dict.stop().catch(() => {}); return; }
   voice.on = true; voice.text = ''; voice.partial = ''; $('#vtext').textContent = 'Say something like “Remind me to send the Q4 report tomorrow at 5 pm, high priority”';
   showVoice(true, 'Listening…');
@@ -609,15 +621,14 @@ function startVoice() {
 (async () => {
   try { [voice.dict, voice.sample] = await Promise.all([claude.use('dictation').catch(() => null), claude.use('sample').catch(() => null)]); } catch {}
   if (!voice.dict) return;
-  window.__voiceOk = true;
-  document.querySelectorAll('.mic').forEach((b) => b.classList.toggle('hidden', b.id === 'mic2' && view === 'history'));
   voice.dict.onPartial(({ text }) => { voice.partial = text; $('#vtext').textContent = (voice.text + ' ' + text).trim(); });
   voice.dict.onFinal(({ text }) => { voice.text = (voice.text + ' ' + text).trim(); voice.partial = ''; $('#vtext').textContent = voice.text; });
   voice.dict.onState(({ state }) => { if (state === 'idle' && voice.on) finishVoice(); });
 })();
 $('#mic1').onclick = startVoice; $('#mic2').onclick = startVoice;
-$('#vstop').onclick = () => { if (voice.on) voice.dict.stop().catch(() => finishVoice()); };
-$('#vcancel').onclick = () => { voice.on = false; voice.text = ''; voice.partial = ''; showVoice(false); voice.dict && voice.dict.stop().catch(() => {}); };
+$('#vinput').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#vstop').click(); } };
+$('#vstop').onclick = () => { if (voice.manual) { voice.text = $('#vinput').value.trim(); voice.on = true; endManual(); finishVoice(); return; } if (voice.on) voice.dict.stop().catch(() => finishVoice()); };
+$('#vcancel').onclick = () => { endManual(); voice.on = false; voice.text = ''; voice.partial = ''; showVoice(false); voice.dict && voice.dict.stop().catch(() => {}); };
 
 Store.init().then((mode) => {
   if (mode === 'local') toast('Saved in this browser only', 'Sign in to claude.ai to keep your tasks in the cloud.');
