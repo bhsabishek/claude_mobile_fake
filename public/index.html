@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkList — Office Task Tracker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><path d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">✓</span> WorkList</div>
+    <nav id="nav">
+      <button data-view="today" class="active"><span>☀️ Today</span><b id="c-today"></b></button>
+      <button data-view="upcoming"><span>📅 Upcoming</span><b id="c-upcoming"></b></button>
+      <button data-view="overdue"><span>⚠️ Overdue</span><b id="c-overdue" class="danger"></b></button>
+      <button data-view="all"><span>📋 All open</span><b id="c-all"></b></button>
+      <button data-view="history"><span>🗂️ History</span><b id="c-history"></b></button>
+    </nav>
+    <div class="side-title">Projects</div>
+    <div id="cats" class="cats"></div>
+    <div class="side-spacer"></div>
+    <div class="streak card-mini">
+      <div class="mini-label">Completed this week</div>
+      <div class="mini-big" id="s-week">0</div>
+      <div class="mini-sub"><span id="s-today">0</span> today · <span id="s-total">0</span> all-time</div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div>
+        <h1 id="title">Today</h1>
+        <p id="subtitle" class="muted"></p>
+      </div>
+      <div class="top-actions">
+        <input id="search" type="search" placeholder="Search tasks…">
+        <button id="bell" class="ghost" title="Enable reminders">🔔 Enable reminders</button>
+      </div>
+    </header>
+
+    <form id="quick" class="quick" autocomplete="off">
+      <input id="q-title" placeholder="Add a task… e.g. “Send Q4 report to Priya”" required maxlength="300">
+      <select id="q-cat" title="Project"></select>
+      <input id="q-due" type="datetime-local" title="Due">
+      <select id="q-pri" title="Priority">
+        <option value="1">🔴 High</option><option value="2" selected>🟡 Medium</option><option value="3">🟢 Low</option>
+      </select>
+      <button class="primary" type="submit">Add</button>
+    </form>
+
+    <div id="history-tools" class="history-tools hidden">
+      <label>From <input type="date" id="h-from"></label>
+      <label>To <input type="date" id="h-to"></label>
+      <button class="ghost" id="h-clear">Clear dates</button>
+    </div>
+
+    <div id="list" class="list"></div>
+    <div id="empty" class="empty hidden"></div>
+  </main>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<dialog id="dlg">
+  <form id="edit" method="dialog">
+    <h2 id="dlg-title">Edit task</h2>
+    <label>Title<input id="e-title" required maxlength="300"></label>
+    <label>Notes<textarea id="e-notes" rows="3" placeholder="Details, links, context…"></textarea></label>
+    <div class="row">
+      <label>Project<input id="e-cat" list="cat-list" maxlength="40"><datalist id="cat-list"></datalist></label>
+      <label>Priority<select id="e-pri"><option value="1">🔴 High</option><option value="2">🟡 Medium</option><option value="3">🟢 Low</option></select></label>
+    </div>
+    <div class="row">
+      <label>Due<input id="e-due" type="datetime-local"></label>
+      <label>Remind me<input id="e-rem" type="datetime-local"></label>
+    </div>
+    <div class="chips" id="rem-chips">
+      <span class="muted">Quick reminder:</span>
+      <button type="button" data-min="0">At due time</button>
+      <button type="button" data-min="15">15 min before</button>
+      <button type="button" data-min="60">1 hr before</button>
+      <button type="button" data-min="1440">1 day before</button>
+      <button type="button" data-clear="1">None</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="danger-btn" id="e-del">Delete</button>
+      <span class="grow"></span>
+      <button type="button" class="ghost" id="e-cancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
