@@ -89,7 +89,13 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
 .toast{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:12px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:in .25s}
 .toast b{display:block}.toast .acts{display:flex;gap:6px;margin-top:8px}.toast .acts button{padding:4px 10px;font-size:13px}
 @keyframes in{from{transform:translateY(10px);opacity:0}}
-.catchips,.tabbar,.fab,.grab{display:none}
+.catchips,.tabbar,.fab,.grab,.micfab{display:none}
+.mic{white-space:nowrap}
+.voice{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,94vw);z-index:120;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:in .2s}
+.vtop{display:flex;align-items:center;gap:10px}.vtop button{padding:5px 12px}
+.vtext{margin-top:8px;font-size:17px;min-height:26px;word-break:break-word}
+.pulse{width:12px;height:12px;border-radius:50%;background:var(--danger);animation:pl 1s infinite}
+@keyframes pl{50%{transform:scale(1.6);opacity:.4}}
 @media(max-width:800px){
   body{font-size:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .app{display:block}
@@ -116,6 +122,8 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
   .tabbar b:empty{display:none}
   .fab{display:grid;place-items:center;position:fixed;right:18px;bottom:calc(82px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;border:none;background:var(--brand);color:#fff;font-size:34px;line-height:1;padding:0 0 4px;box-shadow:0 8px 22px rgba(79,70,229,.5)}
   .fab:active{transform:scale(.94)}
+  .micfab{display:grid;place-items:center;position:fixed;right:24px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;border-radius:50%;background:var(--panel);border:1px solid var(--line);font-size:22px;padding:0;box-shadow:var(--shadow)}
+  .voice{bottom:calc(84px + env(safe-area-inset-bottom))}
   .toasts{left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom));max-width:none}
   dialog{width:100%;max-width:none;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:92vh}
   dialog[open]{animation:sheet .25s ease-out}
@@ -171,6 +179,7 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
       <select id="q-pri" title="Priority">
         <option value="1">🔴 High</option><option value="2" selected>🟡 Medium</option><option value="3">🟢 Low</option>
       </select>
+      <button type="button" class="mic hidden" id="mic1" title="Add a task by voice">🎙 Speak</button>
       <button class="primary" type="submit">Add</button>
     </form>
 
@@ -185,6 +194,7 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
   </main>
 </div>
 
+<button id="mic2" class="micfab mic hidden" aria-label="Add task by voice">🎙</button>
 <button id="fab" class="fab" aria-label="New task">+</button>
 <div id="tabbar" class="tabbar" role="navigation">
   <button data-view="today" class="active"><i>☀️</i><span>Today</span></button>
@@ -193,6 +203,7 @@ dialog label input,dialog label select,dialog label textarea{color:var(--ink);fo
   <button data-view="all"><i>📋</i><span>All</span></button>
   <button data-view="history"><i>🗂️</i><span>History</span></button>
 </div>
+<div id="voice" class="voice hidden"><div class="vtop"><span class="pulse"></span><b id="vstate">Listening…</b><span class="grow"></span><button id="vstop" class="primary">Done</button><button id="vcancel" class="ghost">✕</button></div><div id="vtext" class="vtext">Say something like “Remind me to send the Q4 report tomorrow at 5 pm, high priority”</div></div>
 <div id="toasts" class="toasts"></div>
 
 <dialog id="dlg">
@@ -363,6 +374,7 @@ function render() {
   $('#history-tools').classList.toggle('hidden', view !== 'history');
   $('#quick').classList.toggle('hidden', view === 'history');
   $('#fab').classList.toggle('hidden', view === 'history');
+  $('#mic2').classList.toggle('hidden', view === 'history' || !window.__voiceOk);
 
   // counts (computed from stats + current open tasks fetched w/o filters are not available, so use stats where possible)
   $('#c-all').textContent = stats.open || '';
@@ -528,6 +540,84 @@ function bellState() {
 }
 $('#bell').onclick = async () => { try { await Notification.requestPermission(); } catch {} bellState(); };
 bellState();
+
+// ---------- voice → task ----------
+const pad2 = (n) => String(n).padStart(2, '0');
+const localStr = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+function localParse(text) {
+  let t = ' ' + text.trim() + ' ', pri = 2, due = null;
+  const now = new Date();
+  if (/\b(urgent|high priority|important|asap|critical)\b/i.test(t)) pri = 1; else if (/\b(low priority|whenever|not urgent)\b/i.test(t)) pri = 3;
+  t = t.replace(/\b(urgent|high priority|medium priority|low priority|important|asap|critical|not urgent)\b/ig, ' ');
+  let d = null, m;
+  if (/\btomorrow\b/i.test(t)) { d = new Date(now.getTime() + 864e5); t = t.replace(/\btomorrow\b/i, ' '); }
+  else if (/\btoday\b/i.test(t)) { d = new Date(now); t = t.replace(/\btoday\b/i, ' '); }
+  else if ((m = t.match(/\bin (\d+) (minute|hour|day)s?\b/i))) { d = new Date(now.getTime() + m[1] * { minute: 6e4, hour: 36e5, day: 864e5 }[m[2].toLowerCase()]); due = d; t = t.replace(m[0], ' '); }
+  else if ((m = t.match(/\b(?:on |next )?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i))) {
+    const idx = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(m[1].toLowerCase());
+    d = new Date(now); d.setDate(d.getDate() + ((idx - d.getDay() + 7) % 7 || 7)); t = t.replace(m[0], ' ');
+  }
+  const tm = t.match(/\b(?:at |by )?(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)\b/i) || t.match(/\bat (\d{1,2}):(\d{2})\b/i);
+  if (tm) {
+    let h = +tm[1]; const mi = +(tm[2] || 0), ap = (tm[3] || '').toLowerCase();
+    if (ap.startsWith('p') && h < 12) h += 12; if (ap.startsWith('a') && h === 12) h = 0;
+    d = d || new Date(now); d.setHours(h, mi, 0, 0); due = d; t = t.replace(tm[0], ' ');
+  } else if (d && !due) { d.setHours(9, 0, 0, 0); due = d; }
+  t = t.replace(/^\s*(please\s+)?(remind me to|remind me|add (a )?task( to)?|create (a )?task( to)?|i need to|i have to|i should|don't forget to|todo)\s+/i, '').replace(/\s+(for|on|by|at)\s*$/i, '').replace(/\s+/g, ' ').trim();
+  t = t.charAt(0).toUpperCase() + t.slice(1);
+  return { tasks: [{ title: t || text, notes: '', category: null, priority: pri, due: due ? localStr(due) : null, remind_before_min: 0 }] };
+}
+async function parseSpeech(text) {
+  if (voice.sample) {
+    try {
+      const now = new Date();
+      const r = await voice.sample.json(`You turn a spoken office to-do into structured tasks.
+Now: ${now.toString()} (local, weekday ${now.toLocaleDateString(undefined, { weekday: 'long' })}).
+Existing projects: ${JSON.stringify((stats.categories || []).concat('General'))} (reuse one if it clearly fits, otherwise pick a short new name, default "General").
+Speech: ${JSON.stringify(text)}
+Return ONLY JSON: {"tasks":[{"title":"short imperative title","notes":"extra detail or empty","category":"project","priority":1|2|3 (1 high, 2 medium default, 3 low),"due":"YYYY-MM-DDTHH:MM local time or null","remind_before_min":number or null}]}
+Rules: resolve relative dates ("tomorrow", "Friday", "next week") from Now; if a date is given without a time use 09:00; return several tasks if several are spoken; remove filler like "remind me to"; if the speaker asks to be reminded a while before, set remind_before_min, else 0 when due exists.`, { modelTier: 'quick' });
+      if (r && Array.isArray(r.tasks) && r.tasks.length) return r;
+    } catch (e) { console.warn('sample failed, using local parser', e); }
+  }
+  return localParse(text);
+}
+const voice = { dict: null, sample: null, on: false, text: '', partial: '' };
+function showVoice(show, state) { $('#voice').classList.toggle('hidden', !show); if (state) $('#vstate').textContent = state; }
+async function finishVoice() {
+  const text = (voice.text + ' ' + voice.partial).trim(); voice.on = false; voice.text = ''; voice.partial = '';
+  if (!text) { showVoice(false); toast("Didn't catch that", 'Tap the mic and try again.'); return; }
+  showVoice(true, 'Creating task…'); $('#vtext').textContent = text;
+  try {
+    const { tasks: parsed } = await parseSpeech(text);
+    const known = new Set(stats.categories || []);
+    for (const p of parsed) {
+      const due = p.due ? new Date(p.due) : null, ok = due && !isNaN(due);
+      const rem = ok && p.remind_before_min != null ? new Date(due.getTime() - (+p.remind_before_min || 0) * 6e4) : null;
+      const t = await api('/api/tasks', { method: 'POST', body: { title: p.title || text, notes: p.notes || '', category: p.category || 'General', priority: p.priority || 2, due_at: ok ? due.toISOString() : null, remind_at: rem ? rem.toISOString() : null } });
+      toast('✅ Added: ' + t.title, (t.due_at ? 'Due ' + fmtFull(t.due_at) : 'No due date') + ' · ' + t.category, [['Edit', () => openEdit(t)]]);
+    }
+  } catch (e) { toast('Could not add task', e.message); }
+  showVoice(false); view = view === 'history' ? 'today' : view; load();
+}
+function startVoice() {
+  if (voice.on) { voice.dict.stop().catch(() => {}); return; }
+  voice.on = true; voice.text = ''; voice.partial = ''; $('#vtext').textContent = 'Say something like “Remind me to send the Q4 report tomorrow at 5 pm, high priority”';
+  showVoice(true, 'Listening…');
+  voice.dict.start().catch((e) => { voice.on = false; showVoice(false); toast(e && e.code === 'not_granted' ? 'Microphone not allowed' : 'Voice unavailable', 'You can still type tasks.'); });
+}
+(async () => {
+  try { [voice.dict, voice.sample] = await Promise.all([claude.use('dictation').catch(() => null), claude.use('sample').catch(() => null)]); } catch {}
+  if (!voice.dict) return;
+  window.__voiceOk = true;
+  document.querySelectorAll('.mic').forEach((b) => b.classList.toggle('hidden', b.id === 'mic2' && view === 'history'));
+  voice.dict.onPartial(({ text }) => { voice.partial = text; $('#vtext').textContent = (voice.text + ' ' + text).trim(); });
+  voice.dict.onFinal(({ text }) => { voice.text = (voice.text + ' ' + text).trim(); voice.partial = ''; $('#vtext').textContent = voice.text; });
+  voice.dict.onState(({ state }) => { if (state === 'idle' && voice.on) finishVoice(); });
+})();
+$('#mic1').onclick = startVoice; $('#mic2').onclick = startVoice;
+$('#vstop').onclick = () => { if (voice.on) voice.dict.stop().catch(() => finishVoice()); };
+$('#vcancel').onclick = () => { voice.on = false; voice.text = ''; voice.partial = ''; showVoice(false); voice.dict && voice.dict.stop().catch(() => {}); };
 
 Store.init().then((mode) => {
   if (mode === 'local') toast('Saved in this browser only', 'Sign in to claude.ai to keep your tasks in the cloud.');
