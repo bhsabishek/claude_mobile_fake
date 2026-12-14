@@ -53,7 +53,7 @@ for rid in titles:
     m=meta.get(rid)
     if not m: print('NO IMAGE',rid);continue
     dest=os.path.join(ROOT,'img',rid+'.jpg')
-    if (not only or rid in only) and not (rid in old and old[rid].get('file')==m['file'] and os.path.exists(dest)):
+    if (not only or rid in only) and not (os.path.exists(dest) and (rid not in old or old[rid].get('file')==m['file'])):
         u=m['url']
         if m['w']>960:
             pth=urllib.parse.urlparse(u).path.split('/commons/',1)[1]
