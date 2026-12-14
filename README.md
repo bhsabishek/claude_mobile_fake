@@ -8,6 +8,8 @@ A single-page, 100% vegetarian recipe app. Open `index.html` in any browser (no 
 - **Cafe**: coffee, tea & mocktails, shakes, breakfast, sandwiches & burgers, snacks, pasta & pizza
 - **Bakery** (all eggless), **Desserts** (Indian, Telugu, global), **World** cuisines
 - **Café dessert book**: all 500 desserts from the café dessert catalogue, in its 22 categories and numbered in catalogue order. Every one is a full eggless, vegetarian recipe. Aquafaba, curd, custard powder or condensed milk replace eggs, and agar replaces gelatin. `data/dessertbook.js` is generated: edit `tools/gen_dessertbook*.js` and run `node tools/build_dessertbook.js`. Cakes and tarts are written per slice of a 20 cm tin (8 servings).
+- **Egg and eggless**: 301 recipes that traditionally use egg (choux, crème caramel, brûlée, tiramisu, chiffon, soufflés, cheesecakes, brioche, French toast and more) have a with-egg version and an eggless version. A switch on the recipe page picks one; the choice is remembered. The egg versions are built by `tools/eggify.js` and written to `data/eggs.js` with `node tools/build_eggs.js`.
+- **Restaurant and catering style**: the core restaurant dishes (paneer butter masala, paneer tikka masala, kadai and matar paneer, palak paneer, dal tadka, dal makhani, rajma, chole, dum aloo, kurma, kadhi, pav bhaji, veg dum biryani, pulao, fried rice, hakka noodles, chilli paneer, manchurian) use restaurant methods and portions; see `tools/restaurant.js`. From 20 servings up, every recipe shows a catering guide: batch weight, pot size, pressure-cooker and frying batches, and how to season and hold large quantities.
 
 Features:
 - Servings slider 1–100 rescales every ingredient in grams/ml plus spoons, cups and pieces

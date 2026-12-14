@@ -107,6 +107,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;heigh
 input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--saf);border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .ticks{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--soft);margin-top:-6px;padding:0 6px}
+.eggsw{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}.eggsw[hidden]{display:none}.eggsw button{height:40px;padding:0 16px;border-radius:20px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:15px;cursor:pointer;transition:transform .15s}.eggsw button:hover{transform:translateY(-2px)}.eggsw button[aria-pressed=true]{background:#2a1608;border-color:#2a1608;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.18)}.eggsw span{font-size:13px;opacity:.75;flex-basis:100%}
 .presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .presets button{height:36px;min-width:44px;padding:0 10px;border-radius:18px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:14px}
 .presets button[aria-pressed=true]{background:var(--saf);border-color:var(--saf);color:#2a1608}
@@ -124,6 +125,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.2)}
 .ratio i:hover{filter:brightness(1.1)}
 .rlegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;color:var(--soft);margin-bottom:12px}
 .rlegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}
+.cater{margin-top:14px;background:var(--saf2);border-radius:16px;padding:12px 16px;animation:pop .5s both}.cater h3{margin:0 0 6px;font-size:1rem}.cater ul{margin:0;padding-left:18px;line-height:1.55}.cater li{margin:3px 0}
 .total{display:flex;gap:18px;flex-wrap:wrap;background:var(--saf2);border-radius:16px;padding:10px 14px;margin-bottom:14px}
 .total b{font:800 22px Outfit;display:block}
 .total span{font-size:13px;font-weight:700}
@@ -290,7 +292,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
     <div class="wrap">
       <div>
         <h1>Every recipe, perfectly measured for 1 person or 100</h1>
-        <p>100% vegetarian. Telugu pappu, pulusu and kooralu, Brahmin &amp; temple food, curd dishes, cafe favourites, a 500-dessert café book (all eggless), sweets and dishes from all over the world. Slide the servings, and every ingredient re-measures itself in grams, millilitres, spoons and cups, with animated steps anyone can follow.</p>
+        <p>100% vegetarian. Telugu pappu, pulusu and kooralu, Brahmin &amp; temple food, curd dishes, cafe favourites, a 500-dessert café book, egg and eggless versions wherever a dish traditionally uses egg, sweets and dishes from all over the world. Slide the servings, and every ingredient re-measures itself in grams, millilitres, spoons and cups, with animated steps anyone can follow.</p>
         <div class="stats"><div><b id="st-n">0</b><span>recipes</span></div><div><b>1–100</b><span>servings slider</span></div><div><b id="st-c">0</b><span>categories</span></div></div>
         <a class="vid" href="#browse" style="margin-top:20px">Browse all recipes</a>
         <div class="quick"><a href="#measures"><b>1 cup</b> = 240 ml</a><a href="#measures"><b>1 tbsp</b> = 15 ml = 3 tsp</a><a href="#measures"><b>1 tsp</b> = 5 ml</a><a href="#measures"><b>1 cup flour</b> ≈ 125 g</a><a href="#measures"><b>1 cup sugar</b> ≈ 200 g</a><a href="#measures"><b>1 cup rice</b> ≈ 185 g</a></div>
@@ -355,6 +357,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
         <h1 id="d-name"></h1>
         <p id="d-desc"></p>
         <div class="facts" id="d-facts"></div>
+        <div class="eggsw" id="eggsw" role="group" aria-label="Egg or eggless" hidden><button type="button" data-e="1">🥚 With egg</button><button type="button" data-e="0">🌱 Eggless</button><span id="egg-note"></span></div>
         <a class="vid" id="d-vid" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Watch video tutorials</a>
       </div>
     </div>
@@ -384,6 +387,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
         <div class="rlegend" id="rlegend"></div>
         <ul class="ing" id="ing"></ul>
         <div class="note" id="ing-note"></div>
+        <div class="cater" id="cater" hidden></div>
         <p class="sub" style="margin-top:10px">Not sure what a cup or tbsp is? <a href="#measures">Open the cup &amp; spoon guide</a>.</p>
       </div>
       <div class="panel">
@@ -402,7 +406,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
   </section>
 </main>
 <footer>Quantities are home-cooking guides; taste and adjust salt and spice. The video button opens a YouTube search in a new tab.</footer>
-<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/telugu2.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script><script src="data/dessertbook.js"></script>
+<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/telugu2.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script><script src="data/dessertbook.js"></script><script src="data/eggs.js"></script>
 
 <script>
 {
@@ -410,6 +414,10 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
    Step: "code|text" — code picks the animation: c chop, f fry, p pot, k pressure cooker, m mix, o oven, n knead, b blend, w wait, s serve
    {word} in a step shows that ingredient's scaled amount. */
 const R=window.RECIPES||[];
+/* egg / eggless: recipes stored eggless carry their traditional with-egg version in window.EGGS */
+const EG=window.EGGS||{};let EGG=true;try{const v=localStorage.getItem('sp-egg');if(v!=null)EGG=JSON.parse(v)}catch(e){}
+R.forEach(r=>{if(EG[r.id]){r.egg=EG[r.id];r.free={d:r.d,i:r.i,s:r.s}}});
+function eggMode(){R.forEach(r=>{if(r.egg){const v=EGG?r.egg:r.free;r.d=v.d;r.i=v.i;r.s=v.s}})}eggMode();
 const GROUPS=[['Telugu kitchen',['Pappu (dal)','Pulusu','Charu & rasam','Sambar','Kooralu & vepudu','Vankaya kooralu','Curd dishes','Pachadi & podi','Telugu tiffins','Telugu sweets']],['Brahmin & temple',['Brahmin & temple style']],['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Curd dishes','Chutneys & sides','Drinks']],['Cafe',['Coffee & hot chocolate','Tea & mocktails','Shakes & smoothies','Cafe breakfast','Sandwiches & burgers','Cafe snacks','Cafe pasta & pizza']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['Desserts',['Indian sweets','Telugu sweets','Global desserts']],['Café dessert book',['Milk-based desserts','Cheesecakes','Chocolate desserts','Brownies and blondies','Italian desserts','French desserts and patisserie','Classic cakes and pastries','Tea cakes and loaf cakes','Croissants and sweet bakes','Doughnuts and bomboloni','Waffles','Pancakes and crêpes','Puddings and custards','Middle Eastern and Turkish','Tarts, pies and crumbles','Mousse, parfaits and jars','Cookies and biscuits','Ice creams and frozen desserts','Korean, Japanese and Asian','Indian fusion desserts','Muffins and cupcakes','Other café specials']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']]];
 const known=new Set(GROUPS.flatMap(g=>g[1]));R.forEach(r=>{if(!known.has(r.c)){known.add(r.c);GROUPS[GROUPS.length-1][1].push(r.c)}});
 const NOOG=r=>!r.i.some(x=>/onion|garlic|shallot/i.test(x[0]));
@@ -491,7 +499,7 @@ function renderHome(){const q=($('#q').value||$('#q2').value).trim().toLowerCase
 chips.innerHTML=['All',...GROUPS.map(g=>g[0])].map(g=>`<button type="button" aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(g==='All'?'All recipes':g)} <small>${R.filter(r=>inG(r,g)).length}</small></button>`).join('');
 const subs=grp==='All'?[]:subsOf(grp).filter(c=>R.some(r=>r.c===c&&inG(r,grp)));if(!subs.includes(cat))cat='All';
 $('#subchips').innerHTML=subs.length?['All',...subs].map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c==='All'?'All '+grp.toLowerCase():c)}</button>`).join(''):'';
-const list=R.filter(r=>inG(r,grp)&&(cat==='All'||r.c===cat)&&(!q||(r.n+' '+r.c+' '+r.cu+' '+(r.ng||NOOG(r)?'no onion no garlic satvik brahmin ':'')+(r.no?'eggless dessert book #'+r.no+' ':'')+r.i.map(x=>x[0]).join(' ')).toLowerCase().includes(q)));
+const list=R.filter(r=>inG(r,grp)&&(cat==='All'||r.c===cat)&&(!q||(r.n+' '+r.c+' '+r.cu+' '+(r.ng||NOOG(r)?'no onion no garlic satvik brahmin ':'')+(r.no?'dessert book #'+r.no+' ':'')+(r.egg||r.no?'eggless egg-free ':'')+(r.egg?'with egg ':'')+r.i.map(x=>x[0]).join(' ')).toLowerCase().includes(q)));
 $('#grid-title').textContent=q?`${list.length} match${list.length===1?'':'es'} for “${q}”`:(cat!=='All'?cat:grp==='All'?'All recipes':grp);
 grid.innerHTML=list.length?list.map(card).join(''):'<p class="empty">No recipe found. Try another word, like “paneer” or “cake”.</p>'}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grp=b.dataset.g;cat='All';store.set('sp-grp',grp);store.set('sp-cat2',cat);renderHome()});
@@ -503,9 +511,11 @@ const PRE=[1,2,4,6,10,25,50,100];
 $('#presets').innerHTML=PRE.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join('');
 function open(r){cur=r;stepI=0;document.body.classList.add('open');document.title=r.n+' · Spoonful';
 {const p=PH[r.id];$('#d-art').innerHTML=p?`<div class="photo"><img src="${esc(p.src)}" alt="${esc(r.n)}, finished dish"></div><p class="credit">Photo: ${esc(p.by||'Unknown')}${p.lic?', '+esc(p.lic):''} · <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:`<div class="float">${dish(r)}</div>`}$('#d-cat').textContent=r.c;$('#d-name').textContent=r.n;$('#d-desc').textContent=r.d;
-$('#d-facts').innerHTML=[`${r.t} min`,r.l,r.cu,`${r.i.length} ingredients`,`${r.s.length} steps`].concat(r.ng?['🌿 No onion, no garlic']:[]).concat(r.no?[`📖 Dessert book #${r.no}`,'🥚 Eggless']:[]).map(f=>`<span>${esc(f)}</span>`).join('');
+$('#d-facts').innerHTML=[`${r.t} min`,r.l,r.cu,`${r.i.length} ingredients`,`${r.s.length} steps`].concat(r.ng?['🌿 No onion, no garlic']:[]).concat(r.no?[`📖 Dessert book #${r.no}`]:[]).concat(r.egg?[EGG?'🥚 With egg':'🌱 Eggless version']:r.no?['🌱 Egg-free']:[]).map(f=>`<span>${esc(f)}</span>`).join('');
 $('#d-vid').href='https://www.youtube.com/results?search_query='+encodeURIComponent(r.n+' recipe');
 const rel=R.filter(x=>x.c===r.c&&x!==r).concat(R.filter(x=>x.c!==r.c)).slice(0,4);$('#rel').innerHTML=rel.map(card).join('');
+$('#eggsw').hidden=!r.egg;document.querySelectorAll('#eggsw button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e==='1')===EGG));
+$('#egg-note').textContent=r.egg?(EGG?'Traditional recipe with eggs. Tap Eggless for a version without eggs.':'Eggless version: no eggs, same dish. Tap With egg for the traditional recipe.'):'';
 $("#ing").innerHTML="";renderSteps();setN(N,false);window.scrollTo(0,0)}
 function setN(v,anim=true){N=Math.max(1,Math.min(100,v|0||1));store.set('sp-n',N);const s=$('#servings');s.value=N;s.style.setProperty('--p',((N-1)/99*100)+'%');
 const n=$('#n');n.textContent=N;$('#n-lbl').innerHTML=N===1?'person':'people';if(anim){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}
@@ -521,7 +531,21 @@ const done=new Set([...document.querySelectorAll('#ing li.done')].map(li=>li.dat
 $('#ing').innerHTML=r.i.map((x,k)=>{const a=amount(x,N);const ratio=x[2]==='pc'?'':(base[2]==='pc'?'':`1 : ${(+(gr[k]/gr[0]).toFixed(gr[k]/gr[0]<0.1?3:2))}`);const w=max?gr[k]/max*100:0;const did=cur.__last===r.id&&done.has(String(k));
 return `<li data-k="${k}" class="${did?'done':''}" style="${anim?'animation:none':`animation-delay:${k*35}ms`}"><input type="checkbox" id="ing-${k}" ${did?'checked':''}><label for="ing-${k}">${esc(x[0])}</label><span class="q">${esc(a.main)}</span><span class="h">${x[2]==='pc'?'':`<span class="bar"><i style="width:${w.toFixed(1)}%;--c:${PAL[k%PAL.length]}"></i></span>`}<span>${esc(a.sub)}</span><span class="rt">${k&&ratio?esc(ratio):''}</span></span></li>`}).join('');
 cur.__last=r.id;
-$('#ing-note').textContent=N>=20?'Cooking for a crowd: add about 80% of the salt and chilli first, taste, then add the rest. Use wide, heavy pots and cook in batches if your pot is less than twice the total volume.':'Spoon measures are level spoons; 1 cup = 240 ml. Grams are the most accurate, so a kitchen scale helps.'}
+$('#ing-note').textContent=N>=20?'Cooking for a crowd: add about 80% of the salt and chilli first, taste, then add the rest. Use wide, heavy pots and cook in batches if your pot is less than twice the total volume.':'Spoon measures are level spoons; 1 cup = 240 ml. Grams are the most accurate, so a kitchen scale helps.';
+const ct=$('#cater');ct.hidden=N<20;if(N>=20)ct.innerHTML=caterHTML(r,N)}
+function caterHTML(r,N){const kg=v=>v>=1000?(v/1000).toFixed(v>=10000?0:1)+' kg':Math.round(v)+' g';const L=v=>(v/1000).toFixed(v>=10000?0:1)+' L';
+const big=r.i.filter(x=>x[2]!=='pc'&&!/for (boiling|frying)/i.test(x[0])),tot=big.reduce((a,x)=>a+x[1],0)*N,code=r.s.map(x=>x[0]).join('');const txt=r.s.join(' ').toLowerCase(),out=[];
+const sav=!/sweet|dessert|cake|cookie|bake|coffee|tea|shake|drink/i.test(r.c+' '+(r.cu||''));
+out.push(`Batch: about <b>${kg(tot)}</b> of ingredients.`+(code.includes('o')&&!sav?'':` Use a heavy pot of at least <b>${L(tot*1.5)}</b> so it can simmer without boiling over, or split into ${Math.max(2,Math.ceil(tot*1.5/20000))} pots of 20 L.`));
+if(sav)out.push('Add about <b>80% of the salt, chilli and whole spices</b> first; taste at the end and add the rest. Spices do not scale in a straight line for big pots.');
+if(code.includes('k')){const kk=r.s.filter(x=>x[0]==='k').join(' ');const w=r.i.filter(x=>x[2]!=='pc'&&kk.toLowerCase().includes('{'+x[0].toLowerCase().split(' (')[0])).reduce((a,x)=>a+x[1],0)*N;if(w){const need=w*2/1000;out.push(`Pressure cooking: about <b>${L(w)}</b> of dal, beans or vegetables with water. Fill a cooker only half way for pulses, so use ${Math.ceil(need/5)} batches in a 5 L cooker or ${Math.ceil(need/20)} in a 20 L commercial cooker.`)}}
+const fry=r.i.find(x=>/for frying/i.test(x[0]));if(fry)out.push(`Deep-frying oil does not scale with servings: <b>${L(Math.min(Math.max(2000,fry[1]*N*0.4),15000))}</b> of oil in a wide kadai is enough for the whole batch. Fry in small batches at 170–180°C so the oil stays hot; top up about 10% as it is used.`);
+if(/basmati|rice/i.test(r.i.map(x=>x[0]).join())&&/biryani|pulao|rice/i.test(r.n))out.push('Rice: cook in pots of up to 5 kg raw rice each; a bigger load cooks unevenly and the bottom grains break.');
+if(/wok/.test(txt))out.push('Wok dishes: toss in batches of 4 to 5 portions so the wok stays smoking hot. A full wok steams instead of searing.');
+if(code.includes('o'))out.push('Baking: use several pans or tins of the size in the recipe rather than one giant one, and rotate the trays halfway. One oven batch at a time keeps the timing right.');
+if(/cream|paneer|pakora|crisp/.test(txt)&&sav)out.push('For service, keep the base gravy hot above 63°C; add cream, paneer, crisp items and the final tadka just before serving so they stay fresh.');
+if(sav)out.push(`Allow extra time: browning onions and reducing gravy take about ${N>=60?'twice':'one and a half times'} as long in a big pot.`);
+return `<h3>🍽️ Catering guide for ${N} people</h3><ul>${out.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 $('#ing').addEventListener('change',e=>{const li=e.target.closest('li');if(li)li.classList.toggle('done',e.target.checked)});
 function stepHTML(txt){const r=cur;return txt.split(/(\{[^}]+\})/).map(part=>{const m=part.match(/^\{(.+)\}$/);if(!m)return esc(part);const ing=findIng(r,m[1]);if(!ing)return esc(m[1]);return `<b>${esc(ing[0].toLowerCase())} (${esc(amount(ing,N).main)})</b>`}).join('')}
 function renderSteps(){const r=cur;$('#steps').innerHTML=r.s.map((st,k)=>{const [code,txt]=st.split('|');const m=txt.match(/(\d+)\s*min/);return `<div class="step" id="step-${k}"><div class="scene">${code==='s'&&PH[r.id]?`<img src="${esc(PH[r.id].src)}" alt="${esc(r.n)} ready to serve" loading="lazy"><svg class="over" viewBox="0 0 320 200" aria-hidden="true"><g fill="#ffd54f">${[[40,40],[280,36],[262,150]].map(([x,y])=>`<path class="spark" d="M${x} ${y-14} l5 9 9 5 -9 5 -5 9 -5 -9 -9 -5 9 -5z"/>`).join('')}</g></svg>`:scene(code,r.col)}</div><div class="no">Step ${k+1} of ${r.s.length}</div><p data-t="${esc(txt)}"></p>${m?`<button class="timer" type="button" data-m="${m[1]}">Start ${m[1]} min timer</button>`:''}</div>`}).join('');
@@ -541,6 +565,7 @@ function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)
 /* servings controls */
 $('#servings').addEventListener('input',e=>setN(+e.target.value));
 $('#minus').onclick=()=>setN(N-1);$('#plus').onclick=()=>setN(N+1);
+$('#eggsw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.e==='1';if(v===EGG)return;EGG=v;store.set('sp-egg',EGG);eggMode();cur.__last=null;const y=window.scrollY;open(cur);window.scrollTo(0,y)});
 $('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setN(+b.dataset.p)});
 $('#back').onclick=()=>{location.hash=''};
 $('#home-link').onclick=e=>{e.preventDefault();location.hash=''};
