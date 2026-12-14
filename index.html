@@ -290,7 +290,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
     <div class="wrap">
       <div>
         <h1>Every recipe, perfectly measured for 1 person or 100</h1>
-        <p>Home cooking, cafe favourites, bakery bakes, desserts and dishes from all over the world. See a real photo of each dish, slide the servings, and every ingredient re-measures itself in grams, millilitres, spoons and cups, with animated steps anyone can follow.</p>
+        <p>100% vegetarian. Telugu pappu, pulusu and kooralu, Brahmin &amp; temple food, curd dishes, cafe favourites, eggless bakes, sweets and dishes from all over the world. Slide the servings, and every ingredient re-measures itself in grams, millilitres, spoons and cups, with animated steps anyone can follow.</p>
         <div class="stats"><div><b id="st-n">0</b><span>recipes</span></div><div><b>1–100</b><span>servings slider</span></div><div><b id="st-c">0</b><span>categories</span></div></div>
         <a class="vid" href="#browse" style="margin-top:20px">Browse all recipes</a>
         <div class="quick"><a href="#measures"><b>1 cup</b> = 240 ml</a><a href="#measures"><b>1 tbsp</b> = 15 ml = 3 tsp</a><a href="#measures"><b>1 tsp</b> = 5 ml</a><a href="#measures"><b>1 cup flour</b> ≈ 125 g</a><a href="#measures"><b>1 cup sugar</b> ≈ 200 g</a><a href="#measures"><b>1 cup rice</b> ≈ 185 g</a></div>
@@ -401,8 +401,8 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
     </div>
   </section>
 </main>
-<footer>Quantities are home-cooking guides; taste and adjust salt and spice. Dish photos come from Wikimedia Commons (credited under each photo) and show a typical serving, so yours may look a little different. The video button opens a YouTube search in a new tab.</footer>
-<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/photos.js"></script>
+<footer>Quantities are home-cooking guides; taste and adjust salt and spice. The video button opens a YouTube search in a new tab.</footer>
+<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script>
 
 <script>
 {
@@ -410,8 +410,11 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
    Step: "code|text" — code picks the animation: c chop, f fry, p pot, k pressure cooker, m mix, o oven, n knead, b blend, w wait, s serve
    {word} in a step shows that ingredient's scaled amount. */
 const R=window.RECIPES||[];
-const GROUPS=[['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Chutneys & sides','Drinks']],['Cafe',['Cafe drinks','Cafe food']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']],['Desserts',['Indian sweets','Global desserts']]];
-const GOF={};GROUPS.forEach(([g,cs])=>cs.forEach(c=>GOF[c]=g));R.forEach(r=>{if(!GOF[r.c]){GOF[r.c]='World';GROUPS[3][1].push(r.c)}});
+const GROUPS=[['Telugu kitchen',['Pappu (dal)','Pulusu & charu','Kooralu & vepudu','Pachadi & podi','Telugu tiffins','Telugu sweets']],['Brahmin & temple',['Brahmin & temple style']],['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Curd dishes','Chutneys & sides','Drinks']],['Cafe',['Coffee & hot chocolate','Tea & mocktails','Shakes & smoothies','Cafe breakfast','Sandwiches & burgers','Cafe snacks','Cafe pasta & pizza']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['Desserts',['Indian sweets','Telugu sweets','Global desserts']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']]];
+const known=new Set(GROUPS.flatMap(g=>g[1]));R.forEach(r=>{if(!known.has(r.c)){known.add(r.c);GROUPS[6][1].push(r.c)}});
+const NOOG=r=>!r.i.some(x=>/onion|garlic|shallot/i.test(x[0]));
+const inG=(r,g)=>g==='All'||(g==='Brahmin & temple'?!!r.ng:GROUPS.find(x=>x[0]===g)[1].includes(r.c));
+const subsOf=g=>g==='Brahmin & temple'?[...new Set(R.filter(r=>r.ng).map(r=>r.c))]:GROUPS.find(x=>x[0]===g)[1];
 const CATS=GROUPS.flatMap(g=>g[1]);const PH=window.PHOTOS||{};
 const PAL=['#e5402a','#ffb000','#2f9e44','#8e44ad','#2b7bb9','#d35400','#16a085','#c2185b','#7f8c8d'];
 
@@ -453,7 +456,7 @@ const scene=(k,col)=>`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linea
 const FR=[[0,''],[.25,'¼'],[.33,'⅓'],[.5,'½'],[.67,'⅔'],[.75,'¾'],[1,'']];
 function nice(x){if(x>=20)return String(Math.round(x));const w=Math.floor(x),f=x-w;let best=FR[0];for(const p of FR)if(Math.abs(f-p[0])<Math.abs(f-best[0]))best=p;const W=best[0]===1?w+1:w;if(!W&&!best[1])return x>0?'a little':'0';return (W?W:'')+(best[1]&&W?' ':'')+best[1]}
 function metric(q,u){if(u==='pc')return null;const big=u==='g'?'kg':'L';if(q>=1000)return (q/1000).toFixed(q>=10000?1:2).replace(/\.?0+$/,'')+' '+big;if(q<1)return (+q.toFixed(2))+' '+u;if(q<10)return (+q.toFixed(1))+' '+u;return Math.round(q)+' '+u}
-function house(q,m,per){if(!m)return '';let c=q/per,name=m;if(m==='tsp'&&c>=6){c/=3;name='tbsp'}if(name==='tbsp'&&c>=16){c/=16;name='cup'}if(m==='pinch'&&c>=10){c=q/(per*10);name='tsp'}const n=nice(c);if(n==='a little')return 'a tiny pinch';const plural=c>1.1&&!/s$|chopped|grated|sliced|cubed|shredded|pinch/.test(name)&&!/^(kg|tsp|tbsp)$/.test(name)?(/[ho]$/.test(name)?'es':'s'):'';return '≈ '+n+' '+name+plural}
+function house(q,m,per){if(!m)return '';let c=q/per,name=m;if(m==='tsp'&&c>=6){c/=3;name='tbsp'}if(name==='tbsp'&&c>=8){c/=16;name='cup'}if(m==='pinch'&&c>=10){c=q/(per*10);name='tsp'}const n=nice(c);if(n==='a little')return 'a tiny pinch';const plural=c>1.1&&!/s$|chopped|grated|sliced|cubed|shredded|pinch/.test(name)&&!/^(kg|tsp|tbsp)$/.test(name)?(/[ho]$/.test(name)?'es':'s'):'';return '≈ '+n+' '+name+plural}
 function pcText(q,name){const n=nice(q);return n==='a little'?'a little':n}
 function amount(ing,N){const [nm,q,u,m,per]=ing,t=q*N;if(u==='pc'){return {main:pcText(t),sub:t%1&&t<4?'whole pieces: round up, or use part of one':''}}return {main:metric(t,u),sub:house(t,m,per)}}
 function findIng(r,key){key=key.toLowerCase();return r.i.find(x=>x[0].toLowerCase().startsWith(key))||r.i.find(x=>x[0].toLowerCase().includes(key))}
@@ -466,12 +469,12 @@ if(grp!=='All'&&!GROUPS.some(g=>g[0]===grp))grp='All';if(!CATS.includes(cat))cat
 /* ---------- home ---------- */
 const chips=$('#chips'),grid=$('#grid');
 $('#st-n').textContent=R.length;$('#st-c').textContent=CATS.length;
-{const hero=['butter-chicken','pizza','tiramisu'].map(id=>R.find(r=>r.id===id)).filter(r=>r&&PH[r.id]);
-$('#hero-art').innerHTML=hero.length===3?`<div class="plates">${hero.map(r=>`<a href="#${r.id}" aria-label="${esc(r.n)}"><img src="${esc(PH[r.id].src)}" alt="${esc(r.n)}"><span>${esc(r.n)}</span></a>`).join('')}</div>`:`<div class="float">${dish(R.find(r=>r.id==='butter-chicken'))}</div>`}
+{const hero=['paneer-butter-masala','pizza','tiramisu'].map(id=>R.find(r=>r.id===id)).filter(r=>r&&PH[r.id]);
+$('#hero-art').innerHTML=hero.length===3?`<div class="plates">${hero.map(r=>`<a href="#${r.id}" aria-label="${esc(r.n)}"><img src="${esc(PH[r.id].src)}" alt="${esc(r.n)}"><span>${esc(r.n)}</span></a>`).join('')}</div>`:`<div class="float">${dish(R.find(r=>r.id==='paneer-butter-masala'))}</div>`}
 /* measuring guide */
 const SP=[['1 cup','240 ml',1],['½ cup','120 ml',.5],['¼ cup','60 ml',.25],['1 tbsp','15 ml = 3 tsp',.16],['1 tsp','5 ml',.1],['½ tsp','2.5 ml',.07],['¼ tsp','1.25 ml',.05],['1 pinch','≈ ⅛ tsp',.03]];
 $('#spoons').innerHTML=SP.map(([n,v,f],k)=>{const cup=k<3,h=cup?40:16;return `<div class="spoon"><svg viewBox="0 0 64 56" aria-hidden="true">${cup?`<path d="M14 8h36l-4 42H18z" fill="#e8f3f8" stroke="#9fb3c0" stroke-width="2"/><rect class="liq" x="17" y="${50-36*f}" width="30" height="${36*f}" fill="#ffb000" style="animation-delay:${k*.3}s"/><path d="M50 16h6v20h-6" fill="none" stroke="#9fb3c0" stroke-width="3"/>`:k<7?`<ellipse cx="22" cy="30" rx="${8+f*60}" ry="${5+f*36}" fill="#d8dee3" stroke="#9fb3c0" stroke-width="2"/><ellipse class="liq" cx="22" cy="30" rx="${6+f*56}" ry="${3+f*30}" fill="#ffb000"/><rect x="${30+f*50}" y="28" width="${28-f*50}" height="5" rx="2.5" fill="#9fb3c0"/>`:`<circle cx="26" cy="30" r="10" fill="#f1c7a3"/><circle cx="38" cy="28" r="9" fill="#f1c7a3"/><g fill="#fff" stroke="#9fb3c0">${[0,1,2,3,4].map(i=>`<circle cx="${28+i*3}" cy="${36+(i%2)*3}" r="1.6"/>`).join('')}</g>`}</svg><b>${n}</b><span>${v}</span></div>`}).join('');
-const SZ=[['1 medium onion','≈ 110 g'],['1 medium tomato','≈ 100 g'],['1 medium potato','≈ 150 g'],['1 garlic clove','≈ 4 g'],['1 inch ginger','≈ 10 g'],['1 green chilli','≈ 3 g'],['1 egg (no shell)','≈ 50 g'],['1 lemon','≈ 2 tbsp juice'],['1 bread slice','≈ 30 g'],['1 bunch spinach','≈ 250 g'],['1 medium carrot','≈ 60 g'],['1 chicken breast','≈ 200 g']];
+const SZ=[['1 medium onion','≈ 110 g'],['1 medium tomato','≈ 100 g'],['1 medium potato','≈ 150 g'],['1 garlic clove','≈ 4 g'],['1 inch ginger','≈ 10 g'],['1 green chilli','≈ 3 g'],['1 cup curd','≈ 245 g'],['1 lemon','≈ 2 tbsp juice'],['1 bread slice','≈ 30 g'],['1 bunch spinach','≈ 250 g'],['1 medium carrot','≈ 60 g'],['1 cup paneer cubes','≈ 150 g']];
 $('#sizes').innerHTML=SZ.map(([a,b])=>`<div><b>${b}</b>${a}</div>`).join('');
 const GT=[['Liquids'],['Water','240 g','15 g','5 g'],['Milk','245 g','15 g','5 g'],['Oil','220 g','14 g','4.5 g'],['Ghee / melted butter','220 g','13 g','4.5 g'],['Honey / syrup','340 g','21 g','7 g'],['Yogurt / curd','245 g','15 g','5 g'],['Fresh cream','240 g','15 g','5 g'],
 ['Flours and grains'],['Wheat flour (atta)','120 g','8 g','2.5 g'],['All-purpose flour (maida)','125 g','8 g','2.6 g'],['Gram flour (besan)','90 g','6 g','2 g'],['Rice flour','160 g','10 g','3.3 g'],['Cornflour','128 g','8 g','2.7 g'],['Semolina (rava / sooji)','170 g','11 g','3.5 g'],['Rice (raw)','185 g','12 g','4 g'],['Dal / lentils (raw)','200 g','12.5 g','4 g'],['Rolled oats','90 g','6 g','2 g'],['Poha (thick)','80 g','5 g','—'],
@@ -483,12 +486,12 @@ $('#gtable').innerHTML=GT.map(r=>r.length===1?`<tr class="grp"><td colspan="4">$
 const OV=[['150°C','300°F · gas 2 · custards, cheesecake',40],['160°C','325°F · gas 3 · slow bakes',50],['180°C','350°F · gas 4 · cakes, cookies, muffins',62],['200°C','400°F · gas 6 · bread, roasting veg',76],['220°C','425°F · gas 7 · crisping, wings, scones',88],['250°C','480°F · gas 9 · pizza',100]];
 $('#oven').innerHTML=OV.map(([c,t,w])=>`<div><b>${c}</b><span class="bar" style="width:${w}%">${t}</span></div>`).join('');
 function pic(r){const p=PH[r.id];return p?`<img src="${esc(p.src)}" alt="${esc(r.n)}" loading="lazy" decoding="async">`:dish(r)}
-function card(r,k){return `<a class="card" href="#${r.id}" style="animation-delay:${Math.min(k,12)*40}ms;text-decoration:none;color:inherit"><span class="pic">${pic(r)}<span class="tm">${r.t>=120?Math.round(r.t/60)+' hr':r.t+' min'}</span></span><span class="tag">${esc(r.c)}</span><h3>${esc(r.n)}</h3><span class="meta"><span>${r.t} min</span><span>${esc(r.l)}</span><span>${esc(r.cu)}</span></span></a>`}
+function card(r,k){return `<a class="card" href="#${r.id}" style="animation-delay:${Math.min(k,12)*40}ms;text-decoration:none;color:inherit"><span class="pic">${pic(r)}<span class="tm">${r.t>=120?Math.round(r.t/60)+' hr':r.t+' min'}</span></span><span class="tag">${esc(r.c)}</span><h3>${esc(r.n)}</h3><span class="meta"><span>${r.t} min</span><span>${esc(r.l)}</span><span>${esc(r.cu)}</span>${r.ng?'<span>🌿 No onion/garlic</span>':''}</span></a>`}
 function renderHome(){const q=($('#q').value||$('#q2').value).trim().toLowerCase();
-chips.innerHTML=['All',...GROUPS.map(g=>g[0])].map(g=>`<button type="button" aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(g==='All'?'All recipes':g)} <small>${g==='All'?R.length:R.filter(r=>GOF[r.c]===g).length}</small></button>`).join('');
-const subs=grp==='All'?[]:GROUPS.find(g=>g[0]===grp)[1].filter(c=>R.some(r=>r.c===c));if(!subs.includes(cat))cat='All';
+chips.innerHTML=['All',...GROUPS.map(g=>g[0])].map(g=>`<button type="button" aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(g==='All'?'All recipes':g)} <small>${R.filter(r=>inG(r,g)).length}</small></button>`).join('');
+const subs=grp==='All'?[]:subsOf(grp).filter(c=>R.some(r=>r.c===c&&inG(r,grp)));if(!subs.includes(cat))cat='All';
 $('#subchips').innerHTML=subs.length?['All',...subs].map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c==='All'?'All '+grp.toLowerCase():c)}</button>`).join(''):'';
-const list=R.filter(r=>(grp==='All'||GOF[r.c]===grp)&&(cat==='All'||r.c===cat)&&(!q||(r.n+' '+r.c+' '+r.cu+' '+r.i.map(x=>x[0]).join(' ')).toLowerCase().includes(q)));
+const list=R.filter(r=>inG(r,grp)&&(cat==='All'||r.c===cat)&&(!q||(r.n+' '+r.c+' '+r.cu+' '+(r.ng||NOOG(r)?'no onion no garlic satvik brahmin ':'')+r.i.map(x=>x[0]).join(' ')).toLowerCase().includes(q)));
 $('#grid-title').textContent=q?`${list.length} match${list.length===1?'':'es'} for “${q}”`:(cat!=='All'?cat:grp==='All'?'All recipes':grp);
 grid.innerHTML=list.length?list.map(card).join(''):'<p class="empty">No recipe found. Try another word, like “paneer” or “cake”.</p>'}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grp=b.dataset.g;cat='All';store.set('sp-grp',grp);store.set('sp-cat2',cat);renderHome()});
@@ -500,7 +503,7 @@ const PRE=[1,2,4,6,10,25,50,100];
 $('#presets').innerHTML=PRE.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join('');
 function open(r){cur=r;stepI=0;document.body.classList.add('open');document.title=r.n+' · Spoonful';
 {const p=PH[r.id];$('#d-art').innerHTML=p?`<div class="photo"><img src="${esc(p.src)}" alt="${esc(r.n)}, finished dish"></div><p class="credit">Photo: ${esc(p.by||'Unknown')}${p.lic?', '+esc(p.lic):''} · <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:`<div class="float">${dish(r)}</div>`}$('#d-cat').textContent=r.c;$('#d-name').textContent=r.n;$('#d-desc').textContent=r.d;
-$('#d-facts').innerHTML=[`${r.t} min`,r.l,r.cu,`${r.i.length} ingredients`,`${r.s.length} steps`].map(f=>`<span>${esc(f)}</span>`).join('');
+$('#d-facts').innerHTML=[`${r.t} min`,r.l,r.cu,`${r.i.length} ingredients`,`${r.s.length} steps`].concat(r.ng?['🌿 No onion, no garlic']:[]).map(f=>`<span>${esc(f)}</span>`).join('');
 $('#d-vid').href='https://www.youtube.com/results?search_query='+encodeURIComponent(r.n+' recipe');
 const rel=R.filter(x=>x.c===r.c&&x!==r).concat(R.filter(x=>x.c!==r.c)).slice(0,4);$('#rel').innerHTML=rel.map(card).join('');
 $("#ing").innerHTML="";renderSteps();setN(N,false);window.scrollTo(0,0)}

@@ -1,5 +1,5 @@
 // Validates recipe data: units, measures, step codes and {ingredient} references.
-global.window={};for(const f of ['classic','home','cafe','bakery','world'])require('../data/'+f+'.js');
+global.window={};for(const f of require('fs').readdirSync(__dirname+'/../data').filter(f=>f.endsWith('.js')).map(f=>f.slice(0,-3)))require('../data/'+f+'.js');
 const R=window.RECIPES,ids=new Set();let bad=0;const err=(r,m)=>{bad++;console.log(r.id,':',m)};
 for(const r of R){if(ids.has(r.id))err(r,'dup id');ids.add(r.id);
  for(const k of ['n','c','cu','t','l','v','col','d','i','s'])if(r[k]==null)err(r,'missing '+k);
