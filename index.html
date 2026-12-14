@@ -402,7 +402,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
   </section>
 </main>
 <footer>Quantities are home-cooking guides; taste and adjust salt and spice. The video button opens a YouTube search in a new tab.</footer>
-<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script>
+<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/telugu2.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script>
 
 <script>
 {
@@ -410,7 +410,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
    Step: "code|text" — code picks the animation: c chop, f fry, p pot, k pressure cooker, m mix, o oven, n knead, b blend, w wait, s serve
    {word} in a step shows that ingredient's scaled amount. */
 const R=window.RECIPES||[];
-const GROUPS=[['Telugu kitchen',['Pappu (dal)','Pulusu & charu','Kooralu & vepudu','Pachadi & podi','Telugu tiffins','Telugu sweets']],['Brahmin & temple',['Brahmin & temple style']],['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Curd dishes','Chutneys & sides','Drinks']],['Cafe',['Coffee & hot chocolate','Tea & mocktails','Shakes & smoothies','Cafe breakfast','Sandwiches & burgers','Cafe snacks','Cafe pasta & pizza']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['Desserts',['Indian sweets','Telugu sweets','Global desserts']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']]];
+const GROUPS=[['Telugu kitchen',['Pappu (dal)','Pulusu','Charu & rasam','Sambar','Kooralu & vepudu','Vankaya kooralu','Curd dishes','Pachadi & podi','Telugu tiffins','Telugu sweets']],['Brahmin & temple',['Brahmin & temple style']],['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Curd dishes','Chutneys & sides','Drinks']],['Cafe',['Coffee & hot chocolate','Tea & mocktails','Shakes & smoothies','Cafe breakfast','Sandwiches & burgers','Cafe snacks','Cafe pasta & pizza']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['Desserts',['Indian sweets','Telugu sweets','Global desserts']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']]];
 const known=new Set(GROUPS.flatMap(g=>g[1]));R.forEach(r=>{if(!known.has(r.c)){known.add(r.c);GROUPS[6][1].push(r.c)}});
 const NOOG=r=>!r.i.some(x=>/onion|garlic|shallot/i.test(x[0]));
 const inG=(r,g)=>g==='All'||(g==='Brahmin & temple'?!!r.ng:GROUPS.find(x=>x[0]===g)[1].includes(r.c));
