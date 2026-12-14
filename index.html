@@ -290,7 +290,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
     <div class="wrap">
       <div>
         <h1>Every recipe, perfectly measured for 1 person or 100</h1>
-        <p>100% vegetarian. Telugu pappu, pulusu and kooralu, Brahmin &amp; temple food, curd dishes, cafe favourites, eggless bakes, sweets and dishes from all over the world. Slide the servings, and every ingredient re-measures itself in grams, millilitres, spoons and cups, with animated steps anyone can follow.</p>
+        <p>100% vegetarian. Telugu pappu, pulusu and kooralu, Brahmin &amp; temple food, curd dishes, cafe favourites, a 500-dessert café book (all eggless), sweets and dishes from all over the world. Slide the servings, and every ingredient re-measures itself in grams, millilitres, spoons and cups, with animated steps anyone can follow.</p>
         <div class="stats"><div><b id="st-n">0</b><span>recipes</span></div><div><b>1–100</b><span>servings slider</span></div><div><b id="st-c">0</b><span>categories</span></div></div>
         <a class="vid" href="#browse" style="margin-top:20px">Browse all recipes</a>
         <div class="quick"><a href="#measures"><b>1 cup</b> = 240 ml</a><a href="#measures"><b>1 tbsp</b> = 15 ml = 3 tsp</a><a href="#measures"><b>1 tsp</b> = 5 ml</a><a href="#measures"><b>1 cup flour</b> ≈ 125 g</a><a href="#measures"><b>1 cup sugar</b> ≈ 200 g</a><a href="#measures"><b>1 cup rice</b> ≈ 185 g</a></div>
@@ -402,7 +402,7 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
   </section>
 </main>
 <footer>Quantities are home-cooking guides; taste and adjust salt and spice. The video button opens a YouTube search in a new tab.</footer>
-<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/telugu2.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script>
+<script src="data/classic.js"></script><script src="data/home.js"></script><script src="data/cafe.js"></script><script src="data/bakery.js"></script><script src="data/world.js"></script><script src="data/telugu.js"></script><script src="data/telugu2.js"></script><script src="data/brahmin.js"></script><script src="data/sweets.js"></script><script src="data/cafe2.js"></script><script src="data/dessertbook.js"></script>
 
 <script>
 {
@@ -410,8 +410,8 @@ footer{text-align:center;color:var(--soft);font-weight:700;font-size:14px;paddin
    Step: "code|text" — code picks the animation: c chop, f fry, p pot, k pressure cooker, m mix, o oven, n knead, b blend, w wait, s serve
    {word} in a step shows that ingredient's scaled amount. */
 const R=window.RECIPES||[];
-const GROUPS=[['Telugu kitchen',['Pappu (dal)','Pulusu','Charu & rasam','Sambar','Kooralu & vepudu','Vankaya kooralu','Curd dishes','Pachadi & podi','Telugu tiffins','Telugu sweets']],['Brahmin & temple',['Brahmin & temple style']],['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Curd dishes','Chutneys & sides','Drinks']],['Cafe',['Coffee & hot chocolate','Tea & mocktails','Shakes & smoothies','Cafe breakfast','Sandwiches & burgers','Cafe snacks','Cafe pasta & pizza']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['Desserts',['Indian sweets','Telugu sweets','Global desserts']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']]];
-const known=new Set(GROUPS.flatMap(g=>g[1]));R.forEach(r=>{if(!known.has(r.c)){known.add(r.c);GROUPS[6][1].push(r.c)}});
+const GROUPS=[['Telugu kitchen',['Pappu (dal)','Pulusu','Charu & rasam','Sambar','Kooralu & vepudu','Vankaya kooralu','Curd dishes','Pachadi & podi','Telugu tiffins','Telugu sweets']],['Brahmin & temple',['Brahmin & temple style']],['Home kitchen',['Dals','Curries','South Indian','Rice & breads','Breakfast','Snacks & street food','Curd dishes','Chutneys & sides','Drinks']],['Cafe',['Coffee & hot chocolate','Tea & mocktails','Shakes & smoothies','Cafe breakfast','Sandwiches & burgers','Cafe snacks','Cafe pasta & pizza']],['Bakery',['Breads','Cakes & bakes','Cookies & pastries']],['Desserts',['Indian sweets','Telugu sweets','Global desserts']],['Café dessert book',['Milk-based desserts','Cheesecakes','Chocolate desserts','Brownies and blondies','Italian desserts','French desserts and patisserie','Classic cakes and pastries','Tea cakes and loaf cakes','Croissants and sweet bakes','Doughnuts and bomboloni','Waffles','Pancakes and crêpes','Puddings and custards','Middle Eastern and Turkish','Tarts, pies and crumbles','Mousse, parfaits and jars','Cookies and biscuits','Ice creams and frozen desserts','Korean, Japanese and Asian','Indian fusion desserts','Muffins and cupcakes','Other café specials']],['World',['Italian','Mexican','East & Southeast Asian','Middle East & Mediterranean','European & American']]];
+const known=new Set(GROUPS.flatMap(g=>g[1]));R.forEach(r=>{if(!known.has(r.c)){known.add(r.c);GROUPS[GROUPS.length-1][1].push(r.c)}});
 const NOOG=r=>!r.i.some(x=>/onion|garlic|shallot/i.test(x[0]));
 const inG=(r,g)=>g==='All'||(g==='Brahmin & temple'?!!r.ng:GROUPS.find(x=>x[0]===g)[1].includes(r.c));
 const subsOf=g=>g==='Brahmin & temple'?[...new Set(R.filter(r=>r.ng).map(r=>r.c))]:GROUPS.find(x=>x[0]===g)[1];
@@ -456,10 +456,10 @@ const scene=(k,col)=>`<svg viewBox="0 0 320 200" aria-hidden="true"><defs><linea
 const FR=[[0,''],[.25,'¼'],[.33,'⅓'],[.5,'½'],[.67,'⅔'],[.75,'¾'],[1,'']];
 function nice(x){if(x>=20)return String(Math.round(x));const w=Math.floor(x),f=x-w;let best=FR[0];for(const p of FR)if(Math.abs(f-p[0])<Math.abs(f-best[0]))best=p;const W=best[0]===1?w+1:w;if(!W&&!best[1])return x>0?'a little':'0';return (W?W:'')+(best[1]&&W?' ':'')+best[1]}
 function metric(q,u){if(u==='pc')return null;const big=u==='g'?'kg':'L';if(q>=1000)return (q/1000).toFixed(q>=10000?1:2).replace(/\.?0+$/,'')+' '+big;if(q<1)return (+q.toFixed(2))+' '+u;if(q<10)return (+q.toFixed(1))+' '+u;return Math.round(q)+' '+u}
-function house(q,m,per){if(!m)return '';let c=q/per,name=m;if(m==='tsp'&&c>=6){c/=3;name='tbsp'}if(name==='tbsp'&&c>=8){c/=16;name='cup'}if(m==='pinch'&&c>=10){c=q/(per*10);name='tsp'}const n=nice(c);if(n==='a little')return 'a tiny pinch';const plural=c>1.1&&!/s$|chopped|grated|sliced|cubed|shredded|pinch/.test(name)&&!/^(kg|tsp|tbsp)$/.test(name)?(/[ho]$/.test(name)?'es':'s'):'';return '≈ '+n+' '+name+plural}
+function house(q,m,per){if(!m)return '';let c=q/per,name=m;if(name==='cup'&&c<0.25){c*=16;name='tbsp'}if(name==='tbsp'&&c<1){c*=3;name='tsp'}if(m==='tsp'&&c>=6){c/=3;name='tbsp'}if(name==='tbsp'&&c>=8){c/=16;name='cup'}if(m==='pinch'&&c>=10){c=q/(per*10);name='tsp'}const n=nice(c);if(n==='a little')return 'a tiny pinch';const plural=c>1.1&&!/s$|chopped|grated|sliced|cubed|shredded|pinch/.test(name)&&!/^(kg|tsp|tbsp)$/.test(name)?(/[ho]$/.test(name)?'es':'s'):'';return '≈ '+n+' '+name+plural}
 function pcText(q,name){const n=nice(q);return n==='a little'?'a little':n}
 function amount(ing,N){const [nm,q,u,m,per]=ing,t=q*N;if(u==='pc'){return {main:pcText(t),sub:t%1&&t<4?'whole pieces: round up, or use part of one':''}}return {main:metric(t,u),sub:house(t,m,per)}}
-function findIng(r,key){key=key.toLowerCase();return r.i.find(x=>x[0].toLowerCase().startsWith(key))||r.i.find(x=>x[0].toLowerCase().includes(key))}
+function findIng(r,key){key=key.toLowerCase();return r.i.find(x=>x[0].toLowerCase()===key)||r.i.find(x=>x[0].toLowerCase().startsWith(key))||r.i.find(x=>x[0].toLowerCase().includes(key))}
 
 /* ---------- state ---------- */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -469,7 +469,7 @@ if(grp!=='All'&&!GROUPS.some(g=>g[0]===grp))grp='All';if(!CATS.includes(cat))cat
 /* ---------- home ---------- */
 const chips=$('#chips'),grid=$('#grid');
 $('#st-n').textContent=R.length;$('#st-c').textContent=CATS.length;
-{const hero=['paneer-butter-masala','pizza','tiramisu'].map(id=>R.find(r=>r.id===id)).filter(r=>r&&PH[r.id]);
+{const hero=['paneer-butter-masala','pizza','classic-tiramisu'].map(id=>R.find(r=>r.id===id)).filter(r=>r&&PH[r.id]);
 $('#hero-art').innerHTML=hero.length===3?`<div class="plates">${hero.map(r=>`<a href="#${r.id}" aria-label="${esc(r.n)}"><img src="${esc(PH[r.id].src)}" alt="${esc(r.n)}"><span>${esc(r.n)}</span></a>`).join('')}</div>`:`<div class="float">${dish(R.find(r=>r.id==='paneer-butter-masala'))}</div>`}
 /* measuring guide */
 const SP=[['1 cup','240 ml',1],['½ cup','120 ml',.5],['¼ cup','60 ml',.25],['1 tbsp','15 ml = 3 tsp',.16],['1 tsp','5 ml',.1],['½ tsp','2.5 ml',.07],['¼ tsp','1.25 ml',.05],['1 pinch','≈ ⅛ tsp',.03]];
@@ -491,7 +491,7 @@ function renderHome(){const q=($('#q').value||$('#q2').value).trim().toLowerCase
 chips.innerHTML=['All',...GROUPS.map(g=>g[0])].map(g=>`<button type="button" aria-pressed="${g===grp}" data-g="${esc(g)}">${esc(g==='All'?'All recipes':g)} <small>${R.filter(r=>inG(r,g)).length}</small></button>`).join('');
 const subs=grp==='All'?[]:subsOf(grp).filter(c=>R.some(r=>r.c===c&&inG(r,grp)));if(!subs.includes(cat))cat='All';
 $('#subchips').innerHTML=subs.length?['All',...subs].map(c=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c==='All'?'All '+grp.toLowerCase():c)}</button>`).join(''):'';
-const list=R.filter(r=>inG(r,grp)&&(cat==='All'||r.c===cat)&&(!q||(r.n+' '+r.c+' '+r.cu+' '+(r.ng||NOOG(r)?'no onion no garlic satvik brahmin ':'')+r.i.map(x=>x[0]).join(' ')).toLowerCase().includes(q)));
+const list=R.filter(r=>inG(r,grp)&&(cat==='All'||r.c===cat)&&(!q||(r.n+' '+r.c+' '+r.cu+' '+(r.ng||NOOG(r)?'no onion no garlic satvik brahmin ':'')+(r.no?'eggless dessert book #'+r.no+' ':'')+r.i.map(x=>x[0]).join(' ')).toLowerCase().includes(q)));
 $('#grid-title').textContent=q?`${list.length} match${list.length===1?'':'es'} for “${q}”`:(cat!=='All'?cat:grp==='All'?'All recipes':grp);
 grid.innerHTML=list.length?list.map(card).join(''):'<p class="empty">No recipe found. Try another word, like “paneer” or “cake”.</p>'}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grp=b.dataset.g;cat='All';store.set('sp-grp',grp);store.set('sp-cat2',cat);renderHome()});
@@ -503,7 +503,7 @@ const PRE=[1,2,4,6,10,25,50,100];
 $('#presets').innerHTML=PRE.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join('');
 function open(r){cur=r;stepI=0;document.body.classList.add('open');document.title=r.n+' · Spoonful';
 {const p=PH[r.id];$('#d-art').innerHTML=p?`<div class="photo"><img src="${esc(p.src)}" alt="${esc(r.n)}, finished dish"></div><p class="credit">Photo: ${esc(p.by||'Unknown')}${p.lic?', '+esc(p.lic):''} · <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikimedia Commons</a></p>`:`<div class="float">${dish(r)}</div>`}$('#d-cat').textContent=r.c;$('#d-name').textContent=r.n;$('#d-desc').textContent=r.d;
-$('#d-facts').innerHTML=[`${r.t} min`,r.l,r.cu,`${r.i.length} ingredients`,`${r.s.length} steps`].concat(r.ng?['🌿 No onion, no garlic']:[]).map(f=>`<span>${esc(f)}</span>`).join('');
+$('#d-facts').innerHTML=[`${r.t} min`,r.l,r.cu,`${r.i.length} ingredients`,`${r.s.length} steps`].concat(r.ng?['🌿 No onion, no garlic']:[]).concat(r.no?[`📖 Dessert book #${r.no}`,'🥚 Eggless']:[]).map(f=>`<span>${esc(f)}</span>`).join('');
 $('#d-vid').href='https://www.youtube.com/results?search_query='+encodeURIComponent(r.n+' recipe');
 const rel=R.filter(x=>x.c===r.c&&x!==r).concat(R.filter(x=>x.c!==r.c)).slice(0,4);$('#rel').innerHTML=rel.map(card).join('');
 $("#ing").innerHTML="";renderSteps();setN(N,false);window.scrollTo(0,0)}
