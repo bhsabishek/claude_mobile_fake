@@ -5,6 +5,11 @@ fs.readdirSync(dir).filter(f=>f.endsWith('.js')).sort().forEach(f=>eval(fs.readF
 for(const [id,e] of Object.entries(window.EGGS||{})){const b=window.RECIPES.find(x=>x.id===id);window.RECIPES.push({...b,...e,id:id+'~egg'})} // also check the with-egg versions
 const out=[];
 for(const r of window.RECIPES){
+  // the fruit a dessert is named after must be a real amount, not a garnish
+  for(const [w,re] of [['apricot','apricot'],['mango','mango'],['strawberr','strawberr'],['blueberr','blueberr'],['raspberr','raspberr'],['banana','banana'],['apple','apple'],['pineapple','pineapple'],['cherr','cherr'],['guava','guava'],['peach','peach'],['kiwi','kiwi'],['fig','fig'],['litchi','litchi|lychee'],['sitaphal','sitaphal|custard apple'],['chikoo','chikoo|sapota'],['jackfruit','jackfruit']]){
+    if(!new RegExp('\\b'+w,'i').test(r.n)||/jelly|candy|crystals/i.test(r.n))continue;const R=new RegExp(re,'i');
+    const h=r.i.filter(x=>R.test(x[0].replace(/\(for [^)]*\)/i,""))&&!/essence|extract|jelly|colour|jam|syrup|sauce/i.test(x[0])).reduce((a,x)=>a+(x[2]==='pc'?(x[4]||20)*x[1]:x[1]),0);
+    if(h<12)out.push(`${r.id}: only ${h} g of ${w} per serving`)}
   const tot=r.i.reduce((a,x)=>a+(/for boiling/i.test(x[0])?0:x[2]==='pc'?(x[4]||0)*x[1]:x[1]),0);
   const drink=/Coffee|Tea|Shake|Drinks/.test(r.c);
   const sweet=/sweet|dessert|Cakes|Cookies|Coffee|Tea|Shake/i.test(r.c)||/sugar|jaggery/i.test(r.i.map(x=>x[0]).join());
