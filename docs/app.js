@@ -85,7 +85,10 @@
         var fix = { time: pos.timestamp, lat: c.latitude, lon: c.longitude, speed: c.speed, accuracy: c.accuracy };
         apply(Core.addFix(data.open, fix, previous));
         previous = fix;
-      }, function (err) { notice('GPS: ' + err.message); }, { enableHighAccuracy: true, maximumAge: 0 });
+        if ($('notice').textContent.startsWith('GPS')) notice('');
+      }, function (err) {
+        notice(err.code === 1 ? 'GPS blocked. Allow location for this site in iPhone Settings.' : 'GPS signal not available yet.');
+      }, { enableHighAccuracy: true, maximumAge: 0 });
     }
     render();
   }
