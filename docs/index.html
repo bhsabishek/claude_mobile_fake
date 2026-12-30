@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://gmail.googleapis.com">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Car Tracker</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root { color-scheme: light dark; --bg: #f2f2f7; --card: #fff; --mute: #666; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --mute: #999; } }
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 16px; background: var(--bg); }
+  section { background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  h1 { margin: 4px 0 12px; } h2 { margin: 0 0 6px; font-size: 13px; color: var(--mute); text-transform: uppercase; }
+  .big { font-size: 34px; font-weight: 600; } .mute { color: var(--mute); font-size: 14px; }
+  button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 0; background: #0a7aff; color: #fff; margin: 6px 6px 0 0; }
+  button.small { padding: 4px 10px; font-size: 13px; background: #8884; color: inherit; margin: 0 0 0 6px; }
+  input, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 8px; margin: 4px 0 8px; border-radius: 8px; border: 1px solid #8886; }
+  li { display: flex; align-items: center; padding: 6px 0; border-bottom: 1px solid #8883; font-size: 15px; }
+  li span { flex: 1; } ul { list-style: none; margin: 0; padding: 0; }
+</style>
+</head>
+<body>
+<h1>My car</h1>
+<p id="notice" class="mute" role="status"></p>
+
+<section>
+  <h2 id="tripTitle">Trip</h2>
+  <div class="big" id="tripKm">0.0 km</div>
+  <div id="tripFuel" class="mute"></div>
+  <button id="drive">Start tracking</button>
+  <div class="mute">Keep this page open and the screen on while driving.</div>
+</section>
+
+<section>
+  <h2>Mileage</h2>
+  <div class="big" id="mileage"></div>
+  <div class="mute" id="basis"></div>
+</section>
+
+<section>
+  <h2>FASTag balance</h2>
+  <div class="big" id="balance"></div>
+  <div class="mute" id="tolls"></div>
+</section>
+
+<section>
+  <h2>Petrol spend</h2>
+  <div class="big" id="spend"></div>
+</section>
+
+<section>
+  <h2>Add a message</h2>
+  <textarea id="text" rows="3" placeholder="Paste a FASTag or petrol SMS" aria-label="Message text"></textarea>
+  <button id="add">Add</button>
+</section>
+
+<section><h2>Payments</h2><ul id="events"></ul></section>
+<section><h2>Trips</h2><ul id="trips"></ul></section>
+
+<section>
+  <h2>Settings</h2>
+  <label>Petrol price (₹/L)<input id="price" type="number" inputmode="decimal" min="1" step="0.01"></label>
+  <label>Default mileage (km/L)<input id="default" type="number" inputmode="decimal" min="1" step="0.1"></label>
+  <label>Google web client ID (for Gmail)<input id="clientId" autocapitalize="off" autocomplete="off"></label>
+  <button id="gmail">Check Gmail</button>
+  <button id="export">Back up data</button>
+  <label>Restore a backup<input id="import" type="file" accept="application/json"></label>
+</section>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

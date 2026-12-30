@@ -1,7 +1,39 @@
-# Car Tracker (iPhone)
+# Car Tracker
 
-A native iPhone app for trips, estimated petrol use, mileage, petrol spend, and FASTag tolls and balance.
-Data is stored only on the phone.
+Trips, estimated petrol use, mileage, petrol spend and FASTag tolls and balance, for iPhone.
+There are two versions: a **web app** (`docs/`, no Mac needed) and a native app (`App/`, needs a Mac).
+
+## Web app
+
+### Publish it
+GitHub repo > Settings > Pages > Source: **Deploy from a branch**, pick the branch, folder **/docs**.
+The address appears on that page after a minute or two. The page is public, but your data is stored
+only in your own browser.
+
+### On the iPhone
+Open the address in Safari and allow location when asked. Set your petrol price and usual km/L.
+
+- **Trips:** tap **Start tracking** and keep the page open with the screen on. To start it by itself,
+  add a Shortcuts automation: CarPlay or car Bluetooth connects > **Open URL** `<address>#drive`.
+- **SMS:** Shortcuts > Automation > Message contains `FASTag` > Run Immediately. Add **URL Encode**
+  (input: Shortcut Input), then **Open URL** `<address>#sms=` followed by the encoded text.
+  Repeat for `petrol`, `fuel`, `Indian Oil`, `HPCL`, `BPCL`. The phone must be unlocked for the page to open.
+- **Gmail:** in Google Cloud Console enable the Gmail API, add yourself as a test user on the consent
+  screen, and create an OAuth client of type **Web application**. Add `https://<your-user>.github.io`
+  as a JavaScript origin and the full app address as a redirect URI. Paste the client ID into Settings
+  and tap **Check Gmail**. Sign-in lasts about an hour.
+
+Use it in Safari if you use the SMS automation: a Home Screen icon keeps separate data from Safari.
+Safari can erase a site's data if it is not opened for a while, so tap **Back up data** now and then.
+
+### Limits
+- No GPS while the page is closed, in the background, or the screen is locked.
+- Petrol used is distance divided by mileage. Litres are amount paid divided by petrol price.
+- FASTag balance is whatever the last message said.
+
+Tests: `node --test web-test/*.test.js`
+
+## Native app
 
 ## Install (needs a Mac with Xcode 15 or later)
 1. `brew install xcodegen`, then `xcodegen generate` in this folder.
