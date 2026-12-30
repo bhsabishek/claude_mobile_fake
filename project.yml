@@ -1,0 +1,28 @@
+name: CarTracker
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  CarCore:
+    path: Core
+targets:
+  CarTracker:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: CarCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.cartracker
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Car Tracker
+        UILaunchScreen: {}
+        NSLocationWhenInUseUsageDescription: Measures how far you drive.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Records trips automatically, even when the app is closed.
+        UIBackgroundModes: [location, fetch]
+        BGTaskSchedulerPermittedIdentifiers: [com.example.cartracker.refresh]
